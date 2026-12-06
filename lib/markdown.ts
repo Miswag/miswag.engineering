@@ -11,6 +11,14 @@ import type { Root as MdRoot, Heading, Image, Paragraph } from "mdast"
 import type { Root as HastRoot, Element, ElementContent } from "hast"
 import { withBasePath } from "@/lib/utils"
 
+function isOwnSite(href: string) {
+  try {
+    return new URL(href).hostname === "miswag.engineering"
+  } catch {
+    return false
+  }
+}
+
 export interface TocItem {
   id: string
   text: string
@@ -108,7 +116,7 @@ function rehypeArticle(toc: TocItem[]) {
 
       if (node.tagName === "a") {
         const href = String(node.properties.href || "")
-        if (/^https?:\/\//.test(href) && !href.startsWith("https://miswag.engineering")) {
+        if (/^https?:\/\//.test(href) && !isOwnSite(href)) {
           node.properties.target = "_blank"
           node.properties.rel = ["noopener", "noreferrer"]
         }
