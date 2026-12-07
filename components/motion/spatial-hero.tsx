@@ -19,11 +19,8 @@ const DESKTOP: Start[] = [
   { x: 0.87, y: 0.15, w: 0.13, rx: 6, ry: -14, rz: 4, d: 34 },
   { x: 0.04, y: 0.5, w: 0.17, rx: 0, ry: 30, rz: -3, d: 26 },
 ]
-const MOBILE: Start[] = [
-  { x: 0.24, y: 0.2, w: 0.42, rx: 6, ry: 12, rz: -7, d: 10 },
-  { x: 0.78, y: 0.3, w: 0.44, rx: 6, ry: -12, rz: 6, d: 10 },
-  { b: true, dx: 0, top: 0.9, sc: 0.94, rx: 24, ry: 0, rz: 0, d: 6 },
-]
+// Phones: a single cover, just under the buttons, that glides into the first Latest card.
+const MOBILE: Start[] = [{ b: true, dx: 0, top: 0, sc: 0.94, rx: 14, ry: 0, rz: 0, d: 6 }]
 
 type Live = {
   el: HTMLElement

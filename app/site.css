@@ -96,7 +96,10 @@ body { overflow-x: clip; }
 .stage.flying .latest .thumb img { opacity: 0; }
 .stage .thumb.landed img { opacity: 1 !important; }
 .stage.flying .thumb:not(.landed) { background: transparent; }
-@media (max-width: 640px) { .hero { padding-top: min(42vh, 330px); } }
+/* Phones: less space above the headline; room below the buttons for the one floating cover */
+@media (max-width: 640px) {
+  .hero { min-height: 0; padding-top: 72px; padding-bottom: calc((100vw - 40px) * 0.625 + 72px); }
+}
 
 /* ---------- Sections and cards ---------- */
 .sec { padding-top: clamp(56px, 8vw, 110px); }
