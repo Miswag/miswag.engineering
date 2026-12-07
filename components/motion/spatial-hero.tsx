@@ -3,8 +3,9 @@
 import Link from "next/link"
 import { useEffect, useRef } from "react"
 import { motionOff } from "./motion"
+import type { Placeholder } from "@/lib/format"
 
-export type Flyer = { slug: string; cover: string }
+export type Flyer = { slug: string; cover: string; ph?: Placeholder | null }
 
 /** Where each cover starts, around the hero. `b` = a big card below the buttons, kept near its grid column. */
 type Start =
@@ -37,7 +38,8 @@ type Live = {
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
-const ease = (t: number) => 1 - Math.pow(1 - t, 3)
+// Smooth in and out, so a cover leaves its spot gently and settles softly into its slot.
+const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10)
 
 /**
  * The newest covers float in 3D around the hero headline and glide into their slots in the
@@ -55,6 +57,8 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
     const mouse = { x: 0, y: 0, tx: 0, ty: 0 }
 
     const layout = () => {
+      // A late call (fonts loading, a resize) can land after navigating away.
+      if (!layer.current) return
       const sr = stage.getBoundingClientRect()
       const hero = stage.querySelector<HTMLElement>(".hero")!.getBoundingClientRect()
       const cta = stage.querySelector<HTMLElement>(".hero-cta")!.getBoundingClientRect()
@@ -92,15 +96,20 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
     }
 
     let frozen = false
+    let prev = 0
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick)
+      // Smoothing is time-based, so it feels the same at 60, 90 or 120 Hz.
+      const dt = prev ? Math.min(0.05, (now - prev) / 1000) : 1 / 60
+      prev = now
       if (frozen) return
       const still = motionOff()
-      mouse.x += (mouse.tx - mouse.x) * 0.06
-      mouse.y += (mouse.ty - mouse.y) * 0.06
+      const follow = 1 - Math.exp(-dt * 7), drift = 1 - Math.exp(-dt * 3)
+      mouse.x += (mouse.tx - mouse.x) * drift
+      mouse.y += (mouse.ty - mouse.y) * drift
       for (const f of live) {
         const p = clamp(scrollY / f.land, 0, 1)
-        f.cur += (p - f.cur) * 0.16
+        f.cur += (p - f.cur) * follow
         if (Math.abs(p - f.cur) < 0.0005) f.cur = p
         const e = ease(f.cur), k = 1 - e, { s, t } = f
         const bob = still ? 0 : Math.sin((now / 1000) * 0.9 + f.i * 1.7) * 7 * k
@@ -150,9 +159,17 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
       mouse.ty = (e.clientY / innerHeight - 0.5) * 2
     }
     let rt = 0
+    let lastW = innerWidth
     const onResize = () => {
       clearTimeout(rt)
       rt = window.setTimeout(layout, 120)
+    }
+    // Phones resize the viewport's height as the address bar shows and hides while scrolling;
+    // re-laying out then makes the covers jump, so only a width change counts.
+    const onWinResize = () => {
+      if (innerWidth === lastW) return
+      lastW = innerWidth
+      onResize()
     }
 
     stage.classList.add("flying")
@@ -162,7 +179,7 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
     raf = requestAnimationFrame(tick)
     stage.addEventListener("click", handoff, true)
     addEventListener("pointermove", onMove)
-    addEventListener("resize", onResize)
+    addEventListener("resize", onWinResize)
     const ro = new ResizeObserver(onResize)
     ro.observe(stage)
     return () => {
@@ -172,7 +189,7 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
       stage.removeEventListener("click", handoff, true)
       ro.disconnect()
       removeEventListener("pointermove", onMove)
-      removeEventListener("resize", onResize)
+      removeEventListener("resize", onWinResize)
       stage.classList.remove("flying", "ready")
     }
   }, [])
@@ -180,9 +197,16 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
   return (
     <div className="flyers" ref={layer} aria-hidden="true">
       {flyers.map((f) => (
-        <Link key={f.slug} className="flyer" tabIndex={-1} href={`/articles/${f.slug}/`} data-slug={f.slug}>
+        <Link
+          key={f.slug}
+          className="flyer"
+          tabIndex={-1}
+          href={`/articles/${f.slug}/`}
+          data-slug={f.slug}
+          style={f.ph ? { backgroundColor: f.ph.color, backgroundImage: `url(${f.ph.blur})` } : undefined}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={f.cover} alt="" />
+          <img src={f.cover} alt="" data-fade="" />
         </Link>
       ))}
     </div>

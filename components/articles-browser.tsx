@@ -104,7 +104,7 @@ export function ArticlesBrowser({ posts, topics }: { posts: PostSummary[]; topic
                     </p>
                     <Meta post={p} />
                   </div>
-                  <Thumb src={p.cover} slug={p.slug} />
+                  <Thumb src={p.cover} ph={p.coverPh} slug={p.slug} />
                 </article>
               ))}
             </div>

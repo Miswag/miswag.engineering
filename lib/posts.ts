@@ -1,6 +1,7 @@
 import { getArticles, getArticleContent, getCategories } from "@/lib/data"
 import { withBasePath } from "@/lib/utils"
-import type { PostSummary } from "@/lib/format"
+import type { Placeholder, PostSummary } from "@/lib/format"
+import { placeholderFor } from "@/lib/placeholder"
 
 export { formatDate, formatShortDate, formatLongDate } from "@/lib/format"
 export type { PostSummary } from "@/lib/format"
@@ -22,6 +23,7 @@ export interface Post {
   directory: string
   cover: string | null
   coverFile: string | null
+  coverPh: Placeholder | null
   /** Byline name only; there is no per-author page. */
   author: string | null
   topic: Topic | null
@@ -77,6 +79,7 @@ async function load() {
         directory: a.article_directory,
         cover: a.featured_image ? withBasePath(`/data/${a.article_directory}/${a.featured_image}`) : null,
         coverFile: a.featured_image || null,
+        coverPh: a.featured_image ? await placeholderFor(a.article_directory, a.featured_image) : null,
         author: a.author_name?.trim() || null,
         topic: topics.find((t) => t.id === a.category_id) || null,
         readingMinutes: readingMinutes(md),
@@ -119,5 +122,6 @@ export function toSummary(p: Post): PostSummary {
     topicSlug: p.topic?.slug || "",
     readingMinutes: p.readingMinutes,
     cover: p.cover,
+    coverPh: p.coverPh,
   }
 }

@@ -10,6 +10,7 @@ import { toString } from "hast-util-to-string"
 import type { Root as MdRoot, Heading, Image, Paragraph } from "mdast"
 import type { Root as HastRoot, Element, ElementContent } from "hast"
 import { withBasePath } from "@/lib/utils"
+import { placeholderFor } from "@/lib/placeholder"
 
 function isOwnSite(href: string) {
   try {
@@ -152,6 +153,37 @@ function rehypeArticle(toc: TocItem[]) {
   }
 }
 
+/**
+ * Gives each local article image its real width and height (so the page does not jump as it loads)
+ * and, inside a figure, a frame painted with its blurred preview that the image fades in over.
+ */
+function rehypeImagePlaceholders(directory: string) {
+  const prefix = withBasePath(`/data/${directory}/`)
+  return () => async (tree: HastRoot) => {
+    const jobs: { node: Element; parent: Element | HastRoot; file: string }[] = []
+    visit(tree, "element", (node: Element, _i, parent) => {
+      const src = String(node.properties.src || "")
+      if (node.tagName !== "img" || !parent || !src.startsWith(prefix)) return
+      jobs.push({ node, parent: parent as Element | HastRoot, file: decodeURI(src.slice(prefix.length)) })
+    })
+    await Promise.all(
+      jobs.map(async ({ node, parent, file }) => {
+        const ph = await placeholderFor(directory, file)
+        if (!ph) return
+        if (ph.w && ph.h) {
+          node.properties.width = ph.w
+          node.properties.height = ph.h
+        }
+        node.properties.dataFade = ""
+        if (parent.type === "element" && parent.tagName === "figure") {
+          const at = parent.children.indexOf(node)
+          parent.children[at] = el("span", { className: ["img-ph"], style: `--ph:url(${ph.blur});--ph-color:${ph.color}` }, [node])
+        }
+      }),
+    )
+  }
+}
+
 const LANG_ALIASES: Record<string, string> = { env: "dotenv", sh: "bash", shell: "bash", js: "javascript", ts: "typescript", py: "python" }
 
 export async function renderArticle(markdown: string, directory: string): Promise<RenderedArticle> {
@@ -183,6 +215,7 @@ export async function renderArticle(markdown: string, directory: string): Promis
       ],
     })
     .use(rehypeArticle(toc))
+    .use(rehypeImagePlaceholders(directory))
     .use(rehypeStringify)
     .process(markdown)
   return { html: String(file), toc, imageFiles }
