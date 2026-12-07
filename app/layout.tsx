@@ -59,8 +59,13 @@ export const viewport: Viewport = {
   ],
 }
 
-/** The floating header is turned off for now (Hamza, Dec 2026). Set to true to bring it back. */
+/** The floating header is turned off for now. Set to true to bring it back. */
 const SHOW_HEADER = false
+
+// Load events don't bubble, so listen in the capture phase. Images that finish before they reach the
+// page (cached, client-side navigation) are caught when they are inserted. Errors count as done so a
+// broken image never stays invisible. The attribute isn't a React prop, so re-renders keep it.
+const IMAGE_FADE = `(function(){var d=document,A="data-loaded";function done(i){i.setAttribute(A,"")}function on(e){var t=e.target;if(t&&t.tagName==="IMG"&&t.hasAttribute("data-fade"))done(t)}d.addEventListener("load",on,true);d.addEventListener("error",on,true);function sweep(r){var l=r.querySelectorAll?r.querySelectorAll("img[data-fade]:not([data-loaded])"):[];for(var i=0;i<l.length;i++)if(l[i].complete)done(l[i])}new MutationObserver(function(m){for(var i=0;i<m.length;i++)for(var j=0;j<m[i].addedNodes.length;j++){var n=m[i].addedNodes[j];if(n.nodeType!==1)continue;if(n.tagName==="IMG"&&n.hasAttribute("data-fade")&&n.complete)done(n);else sweep(n)}}).observe(d.documentElement,{childList:true,subtree:true})})()`
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const posts = SHOW_HEADER ? (await getPosts()).map(toSummary) : []
@@ -68,8 +73,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <noscript>
-          <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
+          <style>{`.reveal,img[data-fade]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
+        {/* Runs before any image: marks img[data-fade] as loaded so it fades in over its placeholder. */}
+        <script dangerouslySetInnerHTML={{ __html: IMAGE_FADE }} />
       </head>
       <body className="flex min-h-screen flex-col bg-bg font-sans text-fg antialiased">
         <ThemeProvider>

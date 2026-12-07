@@ -3,8 +3,9 @@
 import Link from "next/link"
 import { useEffect, useRef } from "react"
 import { motionOff } from "./motion"
+import type { Placeholder } from "@/lib/format"
 
-export type Flyer = { slug: string; cover: string }
+export type Flyer = { slug: string; cover: string; ph?: Placeholder | null }
 
 /** Where each cover starts, around the hero. `b` = a big card below the buttons, kept near its grid column. */
 type Start =
@@ -196,9 +197,16 @@ export function SpatialHero({ flyers }: { flyers: Flyer[] }) {
   return (
     <div className="flyers" ref={layer} aria-hidden="true">
       {flyers.map((f) => (
-        <Link key={f.slug} className="flyer" tabIndex={-1} href={`/articles/${f.slug}/`} data-slug={f.slug}>
+        <Link
+          key={f.slug}
+          className="flyer"
+          tabIndex={-1}
+          href={`/articles/${f.slug}/`}
+          data-slug={f.slug}
+          style={f.ph ? { backgroundColor: f.ph.color, backgroundImage: `url(${f.ph.blur})` } : undefined}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={f.cover} alt="" />
+          <img src={f.cover} alt="" data-fade="" />
         </Link>
       ))}
     </div>

@@ -5,6 +5,7 @@ import { getArticleContent } from "@/lib/data"
 import { getPost, getPosts, formatDate, toSummary } from "@/lib/posts"
 import { ViewTransition } from "react"
 import { PostCard, coverName } from "@/components/cards"
+import { phVars } from "@/lib/format"
 import { renderArticle } from "@/lib/markdown"
 import { SITE_URL, SITE_NAME } from "@/lib/constants"
 import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, RssIcon } from "@/components/icons"
@@ -135,9 +136,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       {post.cover && (
         <div className="post-cover">
           <ViewTransition name={coverName(post.slug)} share="morph" default="none">
-            <div className="thumb">
+            <div className="thumb" style={phVars(post.coverPh)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={post.cover} alt="" width={1600} height={800} fetchPriority="high" />
+              <img src={post.cover} alt="" width={1600} height={800} fetchPriority="high" data-fade="" />
             </div>
           </ViewTransition>
         </div>

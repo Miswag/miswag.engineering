@@ -1,16 +1,16 @@
 import Link from "next/link"
 import { ViewTransition } from "react"
-import { formatDate, type PostSummary } from "@/lib/format"
+import { formatDate, phVars, type Placeholder, type PostSummary } from "@/lib/format"
 
 /**
  * Cover picture. With `slug`, it is the shared element of a view transition: the same cover on the
  * article page has the same name, so it grows from the card into the article header.
  */
-export function Thumb({ src, eager = false, slug }: { src: string | null; eager?: boolean; slug?: string }) {
+export function Thumb({ src, ph, eager = false, slug }: { src: string | null; ph?: Placeholder | null; eager?: boolean; slug?: string }) {
   const box = (
-    <div className="thumb" data-cover={slug}>
+    <div className="thumb" data-cover={slug} style={phVars(ph)}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {src && <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />}
+      {src && <img src={src} alt="" loading={eager ? "eager" : "lazy"} decoding="async" data-fade="" />}
     </div>
   )
   return slug ? (
@@ -40,7 +40,7 @@ export function Meta({ post }: { post: PostSummary }) {
 export function PostCard({ post, index = 0, eager = false }: { post: PostSummary; index?: number; eager?: boolean }) {
   return (
     <article className="card reveal" style={{ ["--d" as string]: `${(index % 3) * 0.08}s` }}>
-      <Thumb src={post.cover} eager={eager} slug={post.slug} />
+      <Thumb src={post.cover} ph={post.coverPh} eager={eager} slug={post.slug} />
       <span className="kicker">{post.topicName}</span>
       <h3>
         <Link href={`/articles/${post.slug}/`} data-slug={post.slug} className="stretch">
@@ -57,7 +57,7 @@ export function PostCard({ post, index = 0, eager = false }: { post: PostSummary
 export function PostRowItem({ post }: { post: PostSummary }) {
   return (
     <article className="row-item reveal">
-      <Thumb src={post.cover} slug={post.slug} />
+      <Thumb src={post.cover} ph={post.coverPh} slug={post.slug} />
       <div>
         <span className="kicker">{post.topicName}</span>
         <h3>

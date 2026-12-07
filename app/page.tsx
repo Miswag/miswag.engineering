@@ -51,7 +51,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <SpatialHero flyers={latest.filter((p) => p.cover).map((p) => ({ slug: p.slug, cover: p.cover! }))} />
+        <SpatialHero flyers={latest.filter((p) => p.cover).map((p) => ({ slug: p.slug, cover: p.cover!, ph: p.coverPh }))} />
       </div>
 
       <section className="sec wrap" id="topics" aria-labelledby="topics-h">
