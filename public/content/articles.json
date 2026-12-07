@@ -2,7 +2,7 @@
   {
     "article_id": "warehouse-optimization",
     "article_title": "Over-Partitioning Can Kill Your Analytics Warehouse Performance and Inflate Your Costs",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2026-03-04",
     "article_keywords": ["Partitioning", "Memory Optimization", "Analytics Warehouse", "Data Engineering", "Cost Optimization"],
@@ -13,18 +13,18 @@
   {
     "article_id": "gx-setup",
     "article_title": "End-to-End Data Quality Architecture with Great Expectations — From Validation to Resolution",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2025-08-13",
     "article_keywords": ["GreatExpectations", "Data Quality", "Data Architecture", "DataOps", "GX"],
     "article_description": "A complete, production-proven architecture for continuous data quality validation that goes beyond detection. The system automates the full lifecycle of a data issue — from rule creation by multiple teams, through daily scheduled validation against a data warehouse, to real-time alerting and automatic issue creation routed to the right team's backlog. Includes operational guidance on upgrading to Great Expectations 1.x, building Data Docs efficiently, and setting storage retention policies. Runs for under $5/month with no dedicated infrastructure.",
     "article_directory": "gx-setup",
-    "featured_image": "ge.png"
+    "featured_image": "GE.png"
   },
   {
     "article_id": "fullload-optimization",
     "article_title": "Loading Large Relational Database Tables Into an Analytics Warehouse Without Blocking Production",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2026-04-15",
     "article_keywords": ["Data Replication", "ETL", "Pipeline", "Full Load", "Data Orchestrator"],
@@ -35,7 +35,7 @@
   {
     "article_id": "pipelines-openmetadata",
     "article_title": "Automating Custom Data Pipeline Service Ingestion to OpenMetadata Using Python SDK",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2025-07-07",
     "article_keywords": ["OpenMetadata", "Data Orchestrator", "Metadata Ingestion", "Data Catalog", "Pipeline Orchestration"],
@@ -46,18 +46,18 @@
   {
     "article_id": "searchengine-openmetadata",
     "article_title": "Automating Search Engine Index Ingestion to OpenMetadata Using Python SDK",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2025-08-13",
     "article_keywords": ["OpenMetadata", "Search Engine", "Search Index", "Data Governance", "Data Catalog"],
     "article_description": "A step-by-step guide to discovering search engine collections and registering them as search index entities in OpenMetadata using the Python SDK. Covers field type mapping, sample data extraction, and idempotent sync — bringing search engine metadata into your governance catalog alongside databases, pipelines, and dashboards.",
     "article_directory": "searchengine-openmetadata",
-    "featured_image": "openmetadata_searchengine.png"
+    "featured_image": "openmetadata_searchengine.webp"
   },
   {
     "article_id": "mysql-bin-log",
     "article_title": "Understanding Binary Logs in Amazon RDS MySQL: A Practical Guide to Database Change Data Capture",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2025-05-07",
     "article_keywords": ["CDC", "MySQL", "AWS","BinLog","Database"],
@@ -68,7 +68,7 @@
   {
     "article_id": "open-metadata-datahub",
     "article_title": "Open Metadata vs. DataHub: Choosing the Right Data Catalog Tool for Your Team",
-    "author_team_id": 3,
+    "author_name": "Hameed Mahmood Salih",
     "category_id": 1,
     "article_created_at": "2024-12-28",
     "article_keywords": ["governance", "datahub", "open-metadata"],
@@ -79,9 +79,9 @@
   {
     "article_id": "laravel-streamer",
     "article_title": "Fixing Missed Events in a Laravel Event-Driven System with Redis Consumer Groups",
-    "author_team_id": 10,
+    "author_name": "Ibrahim Ismail",
     "category_id": 2,
-    "article_created_at": "2025-6-17",
+    "article_created_at": "2025-06-17",
     "article_keywords": ["redis-streams", "laravel", "laravel-streamer", "redis"],
     "article_description": "Understanding the core functionality of your tools — and the features they already provide — can save you valuable time and lead to cleaner, more reliable solutions. Often, the best fix isn’t rewriting logic, but fully leveraging the capabilities that are already built in.",
     "article_directory": "laravel-streamer",
@@ -90,7 +90,7 @@
   {
     "article_id": "frontend-event-buffering",
     "article_title": "Event Buffering: What It Is and How It Can Be Used in Your Analytics Pipeline",
-    "author_team_id": 11,
+    "author_name": "Aya Jafar",
     "category_id": 6,
     "article_created_at": "2026-02-20",
     "article_keywords": [

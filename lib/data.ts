@@ -11,45 +11,16 @@ export interface Category {
   category_name: string
 }
 
-export interface TeamMember {
-  team_id: number
-  team_member_name: string
-  team_member_position: string
-  team_member_linkedin: string
-  team_member_avatar: string
-  team_member_bio?: string
-}
-
 export interface Article {
   article_id: string
   article_title: string
-  author_team_id: number
+  author_name?: string
   category_id: number
   article_created_at: string
   article_keywords: string[]
   article_description: string
   article_directory: string
   featured_image: string
-}
-
-export interface AboutValue {
-  icon: string
-  title: string
-  description: string
-}
-
-export interface AboutContent {
-  title: string
-  subtitle: string
-  mission: {
-    heading: string
-    description: string
-  }
-  values: AboutValue[]
-  contact: {
-    heading: string
-    description: string
-  }
 }
 
 export interface SocialLink {
@@ -76,12 +47,6 @@ export async function getCategories(): Promise<Category[]> {
   return JSON.parse(fileContent)
 }
 
-export async function getTeamMembers(): Promise<TeamMember[]> {
-  const filePath = path.join(publicDir, "content", "team.json")
-  const fileContent = await fs.readFile(filePath, "utf-8")
-  return JSON.parse(fileContent)
-}
-
 export async function getArticles(): Promise<Article[]> {
   const filePath = path.join(publicDir, "content", "articles.json")
   const fileContent = await fs.readFile(filePath, "utf-8")
@@ -92,12 +57,6 @@ export async function getArticleContent(directory: string): Promise<string> {
   const filePath = path.join(publicDir, "data", directory, "index.md")
   const fileContent = await fs.readFile(filePath, "utf-8")
   return fileContent
-}
-
-export async function getAboutContent(): Promise<AboutContent> {
-  const filePath = path.join(publicDir, "content", "about.json")
-  const fileContent = await fs.readFile(filePath, "utf-8")
-  return JSON.parse(fileContent)
 }
 
 export async function getFooterContent(): Promise<FooterContent> {

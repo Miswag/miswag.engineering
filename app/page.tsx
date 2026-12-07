@@ -1,75 +1,102 @@
-import { Header } from "@/components/header"
-import { Footer } from "@/components/footer"
-import { ArticleCard } from "@/components/article-card"
-import { getArticles, getCategories, getTeamMembers, getSiteConfig } from "@/lib/data"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { ArrowRight } from "lucide-react"
+import { getPosts, getTopics, toSummary } from "@/lib/posts"
+import { getSiteConfig } from "@/lib/data"
+import { ArrowRight } from "@/components/icons"
+import { PostCard, PostRowItem } from "@/components/cards"
+import { TopicArt, topicBlurb } from "@/components/topic-art"
+import { SpatialHero } from "@/components/motion/spatial-hero"
 
 export default async function HomePage() {
-  const [articles, categories, teamMembers, siteConfig] = await Promise.all([
-    getArticles(),
-    getCategories(),
-    getTeamMembers(),
-    getSiteConfig(),
-  ])
-
-  // Sort articles by date and get latest 9
-  const latestArticles = articles
-    .sort((a, b) => new Date(b.article_created_at).getTime() - new Date(a.article_created_at).getTime())
-    .slice(0, 9)
+  const [posts, topics, site] = await Promise.all([getPosts(), getTopics(), getSiteConfig()])
+  const all = posts.map(toSummary)
+  const latest = all.slice(0, 6)
+  const rest = all.slice(6, 12)
+  const words = `${site.title.replace(/\.$/, "")}.`.split(" ")
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-
-      <main className="flex-1">
-        {/* Hero Section */}
-        <section className="border-b border-border bg-muted/30 py-20">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-3xl text-center">
-              <h1 className="mb-6 text-5xl font-bold text-balance leading-tight">{siteConfig.title}</h1>
-              <p className="mb-8 text-lg text-muted-foreground text-pretty">{siteConfig.bio}</p>
-            </div>
+    <>
+      <div className="stage">
+        <section className="hero" aria-labelledby="hero-h">
+          <p className="mb-[18px] text-[15px] font-medium text-muted">Miswag Engineering</p>
+          <h1 id="hero-h">
+            {words.map((w, i) => (
+              <span key={i}>
+                <span className="hero-word">
+                  <span style={{ animationDelay: `${0.08 + i * 0.07}s` }}>{w}</span>
+                </span>{" "}
+              </span>
+            ))}
+          </h1>
+          <p className="hero-sub">{site.bio}</p>
+          <div className="hero-cta">
+            <Link className="btn btn-solid" href="/articles/">
+              Read the articles <ArrowRight size={18} />
+            </Link>
+            <a className="btn btn-ghost" href="#topics">
+              Browse topics
+            </a>
           </div>
         </section>
 
-        {/* Latest Articles Section */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="mb-10 flex items-center justify-between">
-              <div>
-                <h2 className="text-3xl font-bold text-balance">Latest Articles</h2>
-                <p className="mt-2 text-muted-foreground">Insights and updates from our team</p>
-              </div>
-              <Link href="/articles">
-                <Button variant="ghost" className="gap-2">
-                  View All
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {latestArticles.map((article) => {
-                const author = teamMembers.find((m) => m.team_id === article.author_team_id)
-                const category = categories.find((c) => c.category_id === article.category_id)
-                return (
-                  <ArticleCard
-                    key={article.article_id}
-                    article={article}
-                    author={author || { team_member_name: "Unknown" }}
-                    category={category || { category_name: "Uncategorized" }}
-                  />
-                )
-              })}
-            </div>
+        <section className="wrap latest" aria-labelledby="latest-h">
+          <div className="sec-head">
+            <h2 id="latest-h" className="reveal">
+              Latest articles
+            </h2>
+          </div>
+          <div className="card-grid">
+            {latest.map((p, i) => (
+              <PostCard key={p.slug} post={p} index={i} eager={i < 3} />
+            ))}
           </div>
         </section>
 
-      </main>
+        <SpatialHero flyers={latest.filter((p) => p.cover).map((p) => ({ slug: p.slug, cover: p.cover! }))} />
+      </div>
 
-      <Footer />
-    </div>
+      <section className="sec wrap" id="topics" aria-labelledby="topics-h">
+        <div className="sec-head">
+          <h2 id="topics-h" className="reveal">
+            Explore by topic
+          </h2>
+          <Link className="arrow-link" href="/topics/">
+            All topics <ArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="topic-grid">
+          {topics.slice(0, 3).map((t, i) => (
+            <Link key={t.slug} href={`/topics/${t.slug}/`} className="topic-card reveal" style={{ ["--d" as string]: `${i * 0.08}s` }}>
+              <TopicArt slug={t.slug} />
+              <h3>{t.name}</h3>
+              <p>{topicBlurb(t.slug, t.name)}</p>
+              <span className="arrow-link text-sm">
+                {t.count} {t.count === 1 ? "article" : "articles"} <ArrowRight size={16} />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {rest.length > 0 && (
+        <section className="sec wrap" aria-labelledby="more-h">
+          <div className="sec-head">
+            <h2 id="more-h" className="reveal">
+              More to read
+            </h2>
+          </div>
+          <div className="row-grid">
+            {rest.map((p) => (
+              <PostRowItem key={p.slug} post={p} />
+            ))}
+          </div>
+          <div className="mt-10 flex justify-center">
+            <Link className="btn btn-ghost" href="/articles/">
+              View all {all.length} articles <ArrowRight size={18} />
+            </Link>
+          </div>
+        </section>
+      )}
+
+    </>
   )
 }

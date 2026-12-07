@@ -1,4 +1,4 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://miswag.engineering"
-export const SITE_NAME = "Miswag Engineering Blog"
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://miswag.engineering").replace(/\/$/, "")
+export const SITE_NAME = "Miswag Engineering"
 export const SITE_DESCRIPTION =
-  "Welcome to Miswag Engineering, where we share the latest insights on technology, product development, and innovation."
+  "Deep dives on data, backend and frontend work, written by the engineers who build Miswag."
