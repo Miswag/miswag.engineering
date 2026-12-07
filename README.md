@@ -139,8 +139,6 @@ The site is a static export (`out/`) served by GitHub Pages on the custom domain
 
 `.github/workflows/deploy.yml` runs on every push to `main`: Node 20, `npm ci`, `next build`, add `.nojekyll`, then upload `out/` and deploy it to Pages.
 
-`wrangler.jsonc` and `npm run deploy` are kept so the same tree can also be served from Cloudflare Workers static assets (as the staging copy is); GitHub Pages does not use them.
-
 ## License
 
 MIT

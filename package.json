@@ -6,8 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "npx serve out",
-    "typecheck": "tsc --noEmit",
-    "deploy": "next build && wrangler deploy"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@shikijs/rehype": "^4.6.0",
@@ -36,8 +35,7 @@
     "@types/react-dom": "^19",
     "postcss": "^8.5",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9",
-    "wrangler": "^4.171.0"
+    "typescript": "^5.9"
   },
   "engines": {
     "node": ">=20.9"
