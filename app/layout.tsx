@@ -65,7 +65,7 @@ const SHOW_HEADER = false
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const posts = SHOW_HEADER ? (await getPosts()).map(toSummary) : []
   return (
-    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${geist.variable} ${geistMono.variable}`}>
       <head>
         <noscript>
           <style>{`.reveal{opacity:1!important;transform:none!important}`}</style>
